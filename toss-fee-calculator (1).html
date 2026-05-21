@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>토스페이먼츠 수수료 계산기</title>
+<style>
+@font-face {
+  font-family: 'TossProductSans';
+  src: url('fonts/TossProductSansTTF-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'TossProductSans';
+  src: url('fonts/TossProductSansTTF-Medium.ttf') format('truetype');
+  font-weight: 500;
+}
+@font-face {
+  font-family: 'TossProductSans';
+  src: url('fonts/TossProductSansTTF-Semibold.ttf') format('truetype');
+  font-weight: 600;
+}
+@font-face {
+  font-family: 'TossProductSans';
+  src: url('fonts/TossProductSansTTF-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: 'TossProductSans';
+  src: url('fonts/TossProductSansTTF-Extrabold.ttf') format('truetype');
+  font-weight: 800;
+}
+
+:root {
+  --blue: #0064FF;
+  --blue-light: #4B91FF;
+  --blue-dark: #0050CC;
+  --blue-dim: rgba(0, 100, 255, 0.12);
+  --gray: #202632;
+  --gray-800: #2E3647;
+  --gray-600: #4E5968;
+  --gray-400: #8B95A1;
+  --gray-200: #E8ECF0;
+  --gray-100: #F5F6F8;
+  --white: #FFFFFF;
+  --green: #00B493;
+  --green-dim: rgba(0, 180, 147, 0.1);
+  --red: #FF4E4E;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'TossProductSans', -apple-system, sans-serif;
+  background: var(--gray-100);
+  color: var(--gray);
+  min-height: 100vh;
+}
+
+/* Header */
+.header {
+  background: var(--gray);
+  padding: 0 24px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header img {
+  height: 22px;
+}
+
+/* Hero */
+.hero {
+  background: var(--gray);
+  padding: 48px 24px 56px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 40% at 50% 120%, rgba(0,100,255,0.3), transparent);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-block;
+  background: var(--blue-dim);
+  border: 1px solid rgba(0,100,255,0.3);
+  color: var(--blue-light);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 100px;
+  margin-bottom: 20px;
+  letter-spacing: 0.04em;
+}
+.hero h1 {
+  color: var(--white);
+  font-size: clamp(24px, 5vw, 36px);
+  font-weight: 800;
+  line-height: 1.3;
+  margin-bottom: 12px;
+}
+.hero h1 span { color: var(--blue-light); }
+.hero p {
+  color: var(--gray-400);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* Main container */
+.container {
+  max-width: 640px;
+  margin: -28px auto 0;
+  padding: 0 16px 80px;
+  position: relative;
+}
+
+/* Card */
+.card {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 28px 24px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 12px rgba(32,38,50,0.06);
+}
+
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+/* Step indicator */
+.steps {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+.step-dot {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--gray-200);
+  flex: 1;
+  transition: background 0.3s;
+}
+.step-dot.active { background: var(--blue); }
+.step-dot.done { background: var(--blue-light); }
+
+/* Input group */
+.input-group {
+  margin-bottom: 20px;
+}
+.input-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-600);
+  margin-bottom: 8px;
+  display: block;
+}
+.input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.input-wrap {
+  position: relative;
+  flex: 1;
+}
+.input-wrap input {
+  width: 100%;
+  height: 52px;
+  border: 1.5px solid var(--gray-200);
+  border-radius: 12px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gray);
+  background: var(--gray-100);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  -webkit-appearance: none;
+}
+.input-wrap input:focus {
+  border-color: var(--blue);
+  background: var(--white);
+}
+.input-unit {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-400);
+  pointer-events: none;
+}
+
+/* Ratio sliders */
+.ratio-section {
+  background: var(--gray-100);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 20px;
+}
+.ratio-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.ratio-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-600);
+}
+.ratio-total {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+}
+.ratio-total.error { color: var(--red); }
+
+.ratio-item {
+  margin-bottom: 12px;
+}
+.ratio-item:last-child { margin-bottom: 0; }
+.ratio-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.ratio-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ratio-chip {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 100px;
+  background: var(--blue-dim);
+  color: var(--blue);
+}
+.ratio-chip.green {
+  background: var(--green-dim);
+  color: var(--green);
+}
+.ratio-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gray);
+  min-width: 36px;
+  text-align: right;
+}
+.slider-track {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--gray-200);
+  cursor: pointer;
+}
+.slider-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.1s;
+}
+.slider-fill.blue { background: var(--blue); }
+.slider-fill.green { background: var(--green); }
+.slider-fill.orange { background: #FF9500; }
+
+input[type=range] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+
+/* Settlement limit */
+.limit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.limit-btn {
+  padding: 12px 8px;
+  border-radius: 12px;
+  border: 1.5px solid var(--gray-200);
+  background: var(--gray-100);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.limit-btn:hover { border-color: var(--blue-light); }
+.limit-btn.selected {
+  border-color: var(--blue);
+  background: var(--blue-dim);
+}
+.limit-btn-amount {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gray);
+  display: block;
+  margin-bottom: 2px;
+}
+.limit-btn.selected .limit-btn-amount { color: var(--blue); }
+.limit-btn-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--gray-400);
+}
+
+/* Result card */
+.result-card {
+  background: var(--gray);
+  border-radius: 20px;
+  padding: 28px 24px;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+}
+.result-card::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,100,255,0.25), transparent 70%);
+}
+
+.result-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue-light);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.result-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray-400);
+  margin-bottom: 20px;
+}
+
+.result-main {
+  margin-bottom: 24px;
+}
+.result-amount-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray-400);
+  margin-bottom: 4px;
+}
+.result-amount {
+  font-size: clamp(28px, 7vw, 36px);
+  font-weight: 800;
+  color: var(--white);
+  line-height: 1.1;
+}
+.result-amount span { color: var(--blue-light); }
+.result-vat {
+  font-size: 12px;
+  color: var(--gray-400);
+  font-weight: 400;
+  margin-top: 4px;
+}
+
+.result-breakdown {
+  background: rgba(255,255,255,0.06);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+}
+.breakdown-row + .breakdown-row {
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.breakdown-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray-400);
+}
+.breakdown-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--white);
+}
+
+.result-monthly {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255,255,255,0.04);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 8px;
+}
+.result-monthly-label {
+  font-size: 13px;
+  color: var(--gray-400);
+}
+.result-monthly-val {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--white);
+}
+
+/* Insurance banner */
+.insurance-banner {
+  background: linear-gradient(135deg, rgba(0,180,147,0.15), rgba(0,180,147,0.05));
+  border: 1px solid rgba(0,180,147,0.3);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.insurance-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--green);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.insurance-body {}
+.insurance-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green);
+  margin-bottom: 3px;
+}
+.insurance-desc {
+  font-size: 12px;
+  color: var(--gray-400);
+  line-height: 1.5;
+}
+.insurance-amount {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--white);
+}
+
+/* Settlement badge */
+.settlement-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+.settlement-badge-icon { font-size: 16px; }
+.settlement-badge-text {
+  font-size: 12px;
+  color: var(--gray-400);
+}
+.settlement-badge-text strong {
+  color: var(--blue-light);
+  font-weight: 700;
+}
+
+/* CTA */
+.cta-card {
+  background: var(--blue);
+  border-radius: 20px;
+  padding: 28px 24px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.cta-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0,100,255,0.4);
+}
+.cta-card:active { transform: translateY(0); }
+.cta-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(255,255,255,0.15), transparent);
+}
+.cta-emoji { font-size: 32px; margin-bottom: 12px; }
+.cta-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--white);
+  margin-bottom: 6px;
+}
+.cta-sub {
+  font-size: 13px;
+  color: rgba(255,255,255,0.7);
+  margin-bottom: 20px;
+}
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--white);
+  color: var(--blue);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 14px 28px;
+  border-radius: 100px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.cta-btn:hover { background: rgba(255,255,255,0.9); }
+
+/* Summary chips */
+.summary-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.chip {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 100px;
+  background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.8);
+}
+.chip.highlight {
+  background: rgba(255,255,255,0.2);
+  color: var(--white);
+}
+
+/* Hidden result */
+.result-section { display: none; }
+.result-section.visible { display: block; }
+
+/* Calc button */
+.calc-btn {
+  width: 100%;
+  height: 56px;
+  background: var(--blue);
+  color: var(--white);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.calc-btn:hover { background: var(--blue-dark); }
+.calc-btn:active { transform: scale(0.98); }
+.calc-btn:disabled { background: var(--gray-200); color: var(--gray-400); cursor: not-allowed; }
+
+/* Monthly revenue preview */
+.revenue-preview {
+  background: var(--blue-dim);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.revenue-preview-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--blue);
+}
+.revenue-preview-val {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--blue);
+}
+
+/* Animate in */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in {
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--white);
+  border-radius: 24px 24px 0 0;
+  padding: 28px 24px 40px;
+  width: 100%;
+  max-width: 640px;
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.modal-handle {
+  width: 36px;
+  height: 4px;
+  background: var(--gray-200);
+  border-radius: 2px;
+  margin: 0 auto 24px;
+}
+.modal-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--gray);
+  margin-bottom: 6px;
+}
+.modal-sub {
+  font-size: 14px;
+  color: var(--gray-400);
+  margin-bottom: 24px;
+}
+.modal-summary {
+  background: var(--gray-100);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+.modal-summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 13px;
+}
+.modal-summary-row .label { color: var(--gray-400); }
+.modal-summary-row .value { font-weight: 700; color: var(--gray); }
+.modal-form input, .modal-form select {
+  width: 100%;
+  height: 52px;
+  border: 1.5px solid var(--gray-200);
+  border-radius: 12px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--gray);
+  background: var(--gray-100);
+  outline: none;
+  margin-bottom: 10px;
+  transition: border-color 0.2s;
+}
+.modal-form input:focus, .modal-form select:focus {
+  border-color: var(--blue);
+  background: var(--white);
+}
+.modal-submit {
+  width: 100%;
+  height: 56px;
+  background: var(--blue);
+  color: var(--white);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  margin-top: 6px;
+}
+.modal-close-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--gray-100);
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gray-600);
+}
+.modal { position: relative; }
+
+/* Success */
+.success-modal {
+  text-align: center;
+  padding: 40px 24px 50px;
+}
+.success-icon { font-size: 56px; margin-bottom: 16px; }
+.success-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--gray);
+  margin-bottom: 8px;
+}
+.success-sub {
+  font-size: 14px;
+  color: var(--gray-400);
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+.insta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #833AB4, #FD1D1D, #F77737);
+  color: white;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 14px 28px;
+  border-radius: 100px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <img src="TossPayments_Logo_Primary_Shite.png" alt="토스페이먼츠">
+</header>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-badge">💡 무료 수수료 계산기</div>
+  <h1>내 가게 수수료,<br><span>지금 바로 계산해보세요</span></h1>
+  <p>결제 건수와 비율을 입력하면<br>예상 수수료를 바로 확인할 수 있어요</p>
+</div>
+
+<!-- Main -->
+<div class="container">
+
+  <!-- Input Card -->
+  <div class="card">
+    <div class="section-label">📊 기본 정보 입력</div>
+
+    <div class="input-group">
+      <label class="input-label">월 평균 결제 건수</label>
+      <div class="input-wrap">
+        <input type="number" id="txCount" placeholder="500" min="1" oninput="updateRevenue()">
+        <span class="input-unit">건/월</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label class="input-label">건당 평균 결제 금액</label>
+      <div class="input-wrap">
+        <input type="number" id="avgAmount" placeholder="50000" min="1" oninput="updateRevenue()">
+        <span class="input-unit">원</span>
+      </div>
+    </div>
+
+    <div id="revenuePreview" class="revenue-preview" style="display:none;">
+      <span class="revenue-preview-label">예상 월 매출</span>
+      <span class="revenue-preview-val" id="revenueVal">-</span>
+    </div>
+
+    <!-- Ratio sliders -->
+    <div class="ratio-section">
+      <div class="ratio-header">
+        <span class="ratio-title">결제 수단 비율 설정</span>
+        <span class="ratio-total" id="ratioTotal">합계 100%</span>
+      </div>
+
+      <!-- Card -->
+      <div class="ratio-item">
+        <div class="ratio-row">
+          <span class="ratio-name">
+            신용·체크카드
+            <span class="ratio-chip">3.4%</span>
+          </span>
+          <span class="ratio-value" id="cardPct">70%</span>
+        </div>
+        <div class="slider-track">
+          <div class="slider-fill blue" id="cardFill" style="width:70%"></div>
+          <input type="range" id="cardSlider" min="0" max="100" value="70" oninput="onSliderChange('card')">
+        </div>
+      </div>
+
+      <!-- Easy pay -->
+      <div class="ratio-item">
+        <div class="ratio-row">
+          <span class="ratio-name">
+            간편결제
+            <span class="ratio-chip">3.4%</span>
+          </span>
+          <span class="ratio-value" id="easyPct">20%</span>
+        </div>
+        <div class="slider-track">
+          <div class="slider-fill blue" id="easyFill" style="width:20%"></div>
+          <input type="range" id="easySlider" min="0" max="100" value="20" oninput="onSliderChange('easy')">
+        </div>
+      </div>
+
+      <!-- Bank transfer -->
+      <div class="ratio-item">
+        <div class="ratio-row">
+          <span class="ratio-name">
+            계좌이체
+            <span class="ratio-chip green">2.0%</span>
+          </span>
+          <span class="ratio-value" id="bankPct">10%</span>
+        </div>
+        <div class="slider-track">
+          <div class="slider-fill green" id="bankFill" style="width:10%"></div>
+          <input type="range" id="bankSlider" min="0" max="100" value="10" oninput="onSliderChange('bank')">
+        </div>
+      </div>
+    </div>
+
+    <!-- Settlement limit -->
+    <div class="input-group">
+      <label class="input-label">정산 한도 구간</label>
+      <div class="limit-grid">
+        <button class="limit-btn" data-val="5000000" onclick="selectLimit(this)">
+          <span class="limit-btn-amount">500만원 이하</span>
+          <span class="limit-btn-label">보증보험 면제 ✅</span>
+        </button>
+        <button class="limit-btn" data-val="7500000" onclick="selectLimit(this)">
+          <span class="limit-btn-amount">750만원 이하</span>
+          <span class="limit-btn-label">보증보험 면제 ✅</span>
+        </button>
+        <button class="limit-btn selected" data-val="10000000" onclick="selectLimit(this)">
+          <span class="limit-btn-amount">1,000만원 이하</span>
+          <span class="limit-btn-label">보증보험 면제 ✅</span>
+        </button>
+        <button class="limit-btn" data-val="99999999" onclick="selectLimit(this)">
+          <span class="limit-btn-amount">1,000만원 초과</span>
+          <span class="limit-btn-label">보증보험 적용</span>
+        </button>
+      </div>
+    </div>
+
+    <button class="calc-btn" id="calcBtn" onclick="calculate()">
+      🧮 수수료 계산하기
+    </button>
+  </div>
+
+  <!-- Result Section -->
+  <div class="result-section" id="resultSection">
+
+    <!-- Result main card -->
+    <div class="result-card animate-in" id="resultCard">
+      <div class="result-label">💰 계산 결과</div>
+      <div class="result-title">VAT(10%) 포함 예상 수수료</div>
+
+      <div class="result-main">
+        <div class="result-amount-label">이번 달 예상 수수료</div>
+        <div class="result-amount" id="totalFeeDisplay">-</div>
+        <div class="result-vat" id="vatNote"></div>
+      </div>
+
+      <div class="result-breakdown" id="breakdown"></div>
+
+      <div class="result-monthly" id="monthlyRevRow" style="display:none">
+        <span class="result-monthly-label">예상 월 매출</span>
+        <span class="result-monthly-val" id="monthlyRevVal"></span>
+      </div>
+
+      <div class="settlement-badge">
+        <span class="settlement-badge-icon">⚡</span>
+        <span class="settlement-badge-text">토스페이먼츠 평균 정산주기 <strong>5일 이내</strong> (업계 평균 15일)</span>
+      </div>
+    </div>
+
+    <!-- Insurance banner -->
+    <div class="insurance-banner animate-in" id="insuranceBanner" style="display:none">
+      <div class="insurance-icon">🛡️</div>
+      <div class="insurance-body">
+        <div class="insurance-title">보증보험 면제 혜택 대상!</div>
+        <div class="insurance-desc">정산 한도 1,000만원 이하 가맹점은 보증보험 면제<br>
+          <span class="insurance-amount">평균 5,000,000원 절감</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-card animate-in" id="ctaCard" onclick="goInquiry()">
+      <div class="cta-emoji">📞</div>
+      <div class="summary-chips" id="summaryChips"></div>
+      <div class="cta-title">담당자와 도입 문의 진행하기</div>
+      <div class="cta-sub">실제 적용 가능한 수수료를 정확하게 확인해보세요</div>
+      <button class="cta-btn">
+        지금 문의하기 →
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalContent">
+    <div class="modal-handle"></div>
+    <button class="modal-close-btn" onclick="closeModalDirect()">✕</button>
+
+    <div id="inquiryForm">
+      <div class="modal-title">도입 문의하기</div>
+      <div class="modal-sub">담당자가 영업일 기준 1일 이내 연락드려요</div>
+
+      <div class="modal-summary" id="modalSummary"></div>
+
+      <div class="modal-form">
+        <input type="text" id="ownerName" placeholder="대표자 성함" maxlength="30">
+        <input type="tel" id="ownerPhone" placeholder="연락처 (010-0000-0000)">
+        <input type="text" id="bizName" placeholder="업체명 또는 쇼핑몰명">
+        <select id="bizType">
+          <option value="">업종 선택</option>
+          <option>패션·의류</option>
+          <option>식품·건강</option>
+          <option>디지털·가전</option>
+          <option>뷰티·화장품</option>
+          <option>교육·서비스</option>
+          <option>기타</option>
+        </select>
+        <button class="modal-submit" onclick="submitForm()">문의 신청 완료</button>
+      </div>
+    </div>
+
+    <div id="successView" style="display:none" class="success-modal">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">문의가 접수되었습니다!</div>
+      <div class="success-sub">담당자가 영업일 1일 이내 연락드릴게요.<br>결제 꿀팁을 팔로우하고 받아보세요 👇</div>
+      <a href="https://www.instagram.com/tosspayments" target="_blank" class="insta-btn">
+        📸 @tosspayments 팔로우하기
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// State
+let selectedLimit = 10000000;
+let lastResult = null;
+let lastSliderChanged = null;
+
+// Revenue preview
+function updateRevenue() {
+  const count = parseInt(document.getElementById('txCount').value) || 0;
+  const amount = parseInt(document.getElementById('avgAmount').value) || 0;
+  const preview = document.getElementById('revenuePreview');
+  const val = document.getElementById('revenueVal');
+  if (count > 0 && amount > 0) {
+    preview.style.display = 'flex';
+    val.textContent = formatWon(count * amount);
+  } else {
+    preview.style.display = 'none';
+  }
+}
+
+// Slider logic: lock two, adjust third
+function onSliderChange(changed) {
+  lastSliderChanged = changed;
+  const cardEl = document.getElementById('cardSlider');
+  const easyEl = document.getElementById('easySlider');
+  const bankEl = document.getElementById('bankSlider');
+  let card = parseInt(cardEl.value);
+  let easy = parseInt(easyEl.value);
+  let bank = parseInt(bankEl.value);
+
+  // Clamp so sum ≤ 100, adjust the others proportionally
+  if (changed === 'card') {
+    const rem = 100 - card;
+    const other = easy + bank;
+    if (other > rem) {
+      const ratio = other > 0 ? rem / other : 0;
+      easy = Math.round(easy * ratio);
+      bank = rem - easy;
+    }
+  } else if (changed === 'easy') {
+    const rem = 100 - easy;
+    const other = card + bank;
+    if (other > rem) {
+      const ratio = other > 0 ? rem / other : 0;
+      card = Math.round(card * ratio);
+      bank = rem - card;
+    }
+  } else {
+    const rem = 100 - bank;
+    const other = card + easy;
+    if (other > rem) {
+      const ratio = other > 0 ? rem / other : 0;
+      card = Math.round(card * ratio);
+      easy = rem - card;
+    }
+  }
+
+  // Normalize to 100
+  let total = card + easy + bank;
+  if (total !== 100 && total > 0) {
+    const diff = 100 - total;
+    if (changed === 'card') bank += diff;
+    else if (changed === 'easy') bank += diff;
+    else card += diff;
+  }
+
+  card = Math.max(0, Math.min(100, card));
+  easy = Math.max(0, Math.min(100, easy));
+  bank = Math.max(0, Math.min(100, bank));
+
+  cardEl.value = card;
+  easyEl.value = easy;
+  bankEl.value = bank;
+
+  updateSliderUI(card, easy, bank);
+}
+
+function updateSliderUI(card, easy, bank) {
+  document.getElementById('cardPct').textContent = card + '%';
+  document.getElementById('easyPct').textContent = easy + '%';
+  document.getElementById('bankPct').textContent = bank + '%';
+  document.getElementById('cardFill').style.width = card + '%';
+  document.getElementById('easyFill').style.width = easy + '%';
+  document.getElementById('bankFill').style.width = bank + '%';
+
+  const total = card + easy + bank;
+  const totalEl = document.getElementById('ratioTotal');
+  totalEl.textContent = `합계 ${total}%`;
+  totalEl.className = 'ratio-total' + (total !== 100 ? ' error' : '');
+}
+
+function selectLimit(btn) {
+  document.querySelectorAll('.limit-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedLimit = parseInt(btn.dataset.val);
+}
+
+// Format
+function formatWon(n) {
+  return Math.round(n).toLocaleString('ko-KR') + '원';
+}
+
+// Main calc
+function calculate() {
+  const count = parseInt(document.getElementById('txCount').value) || 0;
+  const avgAmt = parseInt(document.getElementById('avgAmount').value) || 0;
+  const cardPct = parseInt(document.getElementById('cardSlider').value) / 100;
+  const easyPct = parseInt(document.getElementById('easySlider').value) / 100;
+  const bankPct = parseInt(document.getElementById('bankSlider').value) / 100;
+
+  if (count <= 0 || avgAmt <= 0) {
+    alert('결제 건수와 건당 금액을 입력해주세요.');
+    return;
+  }
+
+  const totalRevenue = count * avgAmt;
+
+  // Amounts per method
+  const cardRevenue = totalRevenue * cardPct;
+  const easyRevenue = totalRevenue * easyPct;
+  const bankRevenue = totalRevenue * bankPct;
+
+  // Count per method (for min-fee calc)
+  const bankCount = Math.round(count * bankPct);
+
+  // Fee before VAT
+  const cardFee = cardRevenue * 0.034;
+  const easyFee = easyRevenue * 0.034;
+
+  // Bank transfer: max(2%, 200원/건)
+  const bankFeeRate = bankRevenue * 0.02;
+  const bankFeeMin = bankCount * 200;
+  const bankFee = Math.max(bankFeeRate, bankFeeMin);
+
+  const totalFeeBeforeVAT = cardFee + easyFee + bankFee;
+  const vat = totalFeeBeforeVAT * 0.1;
+  const totalFeeWithVAT = totalFeeBeforeVAT + vat;
+
+  lastResult = {
+    totalRevenue,
+    cardRevenue, easyRevenue, bankRevenue,
+    cardFee, easyFee, bankFee,
+    totalFeeBeforeVAT, vat, totalFeeWithVAT,
+    isInsuranceExempt: selectedLimit <= 10000000
+  };
+
+  renderResult(lastResult);
+}
+
+function renderResult(r) {
+  // Show section
+  const section = document.getElementById('resultSection');
+  section.classList.add('visible');
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Main fee
+  document.getElementById('totalFeeDisplay').innerHTML =
+    `<span>${formatWon(r.totalFeeWithVAT)}</span>`;
+  document.getElementById('vatNote').textContent =
+    `부가세 전 ${formatWon(r.totalFeeBeforeVAT)} + VAT ${formatWon(r.vat)}`;
+
+  // Monthly revenue row
+  const revRow = document.getElementById('monthlyRevRow');
+  revRow.style.display = 'flex';
+  document.getElementById('monthlyRevVal').textContent = formatWon(r.totalRevenue);
+
+  // Breakdown
+  const rows = [];
+  if (r.cardRevenue > 0)
+    rows.push(`<div class="breakdown-row"><span class="breakdown-name">신용·체크카드 (3.4%)</span><span class="breakdown-val">${formatWon(r.cardFee * 1.1)}</span></div>`);
+  if (r.easyRevenue > 0)
+    rows.push(`<div class="breakdown-row"><span class="breakdown-name">간편결제 (3.4%)</span><span class="breakdown-val">${formatWon(r.easyFee * 1.1)}</span></div>`);
+  if (r.bankRevenue > 0)
+    rows.push(`<div class="breakdown-row"><span class="breakdown-name">계좌이체 (2%, 최저 200원)</span><span class="breakdown-val">${formatWon(r.bankFee * 1.1)}</span></div>`);
+  document.getElementById('breakdown').innerHTML = rows.join('');
+
+  // Insurance banner
+  const banner = document.getElementById('insuranceBanner');
+  banner.style.display = r.isInsuranceExempt ? 'flex' : 'none';
+
+  // Summary chips
+  const cardPct = parseInt(document.getElementById('cardSlider').value);
+  const easyPct = parseInt(document.getElementById('easySlider').value);
+  const bankPct = parseInt(document.getElementById('bankSlider').value);
+  const txCount = parseInt(document.getElementById('txCount').value);
+  const avgAmt = parseInt(document.getElementById('avgAmount').value);
+
+  let chips = `<div class="chip highlight">월 매출 ${formatWon(r.totalRevenue)}</div>`;
+  chips += `<div class="chip">카드 ${cardPct}% · 간편 ${easyPct}% · 이체 ${bankPct}%</div>`;
+  if (r.isInsuranceExempt) chips += `<div class="chip">보증보험 면제 ✅</div>`;
+  document.getElementById('summaryChips').innerHTML = chips;
+
+  // Modal summary
+  document.getElementById('modalSummary').innerHTML = `
+    <div class="modal-summary-row"><span class="label">예상 월 매출</span><span class="value">${formatWon(r.totalRevenue)}</span></div>
+    <div class="modal-summary-row"><span class="label">예상 수수료 (VAT 포함)</span><span class="value">${formatWon(r.totalFeeWithVAT)}</span></div>
+    <div class="modal-summary-row"><span class="label">보증보험 면제</span><span class="value">${r.isInsuranceExempt ? '✅ 해당' : '❌ 해당 없음'}</span></div>
+  `;
+}
+
+function goInquiry() {
+  window.open('https://builder.tosspayments.com/to/1d2c6d2fedc94f608539adb593139137', '_blank');
+}
+
+// Init
+updateSliderUI(70, 20, 10);
+</script>
+</body>
+</html>
